@@ -42,7 +42,7 @@
     <a href="/thread/{{ thread.id }}">{{ thread.title }}</a>
     <br />
       {{ thread.climbing_type }}<br />
-    {{ thread.total }} viestiä, uusin {{ thread.last }}
+    {{ thread.total }} reitit, uusin {{ thread.last }}
   </p>
   <hr />
   {% endfor %}
@@ -59,10 +59,21 @@
     </p>
     <p>
       Kiipeilylaji:<br />
-      <label><input type="radio" name="climbing_type" value="Bouldering" required /> Bouldering</label>
-      <label><input type="radio" name="climbing_type" value="Lead" /> Lead</label>
-      <label><input type="radio" name="climbing_type" value="Top Rope" /> Top Rope</label>
-      <label><input type="radio" name="climbing_type" value="Speed" /> Speed</label>
+      {% for t in types %}
+      <label><input type="radio" name="climbing_type" value="{{ t }}" required /> {{ t }}</label>
+      {% endfor %}
+    </p>
+    <p>
+      Paikka:<br />
+      <input type="text" name="place" maxlength="50" required />
+    </p>
+    <p>
+      Vaikeusaste:<br />
+      <select name="grade">
+      {% for g in grades %}
+      <option value="{{ g }}">{{ g }}</option>
+      {% endfor %}
+      </select>
     </p>
     <p>
       Tiedot:<br />

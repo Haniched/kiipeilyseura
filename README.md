@@ -5,16 +5,12 @@ Kiipeilyseura on kiipeilijoille tarkoitettu reittifoorumi. Sovelluksessa käytt�
 ## Sovelluksen toiminnot
 
 - Käyttäjä pystyy luomaan tunnuksen ja kirjautumaan sisään sovellukseen.
-- Käyttäjä pystyy lisäämään, muokkaamaan ja poistamaan reittejä. Reitillä on nimi, paikka (esim. kiipeilyhalli tai kallio), kuvaus ja vaikeusaste.
+   - Käyttäjä pystyy lisäämään, muokkaamaan ja poistamaan reittejä. Reitillä on nimi, paikka (esim. kiipeilyhalli tai kallio), kuvaus ja vaikeusaste.
 - Käyttäjä näkee sovellukseen lisätyt reitit.
 - Käyttäjä pystyy etsimään reittejä hakusanalla sekä kiipeilytyypin tai paikan perusteella.
-- Sovelluksessa on käyttäjäsivut, jotka näyttävät tilastoja (esim. lisättyjen reittien määrä ja yleisin kiipeilytyyppi) sekä käyttäjän lisäämät reitit.
+- Sovelluksessa on käyttäjäsivut, jotka näyttävät tilastoja (esim. lisättyjen reittien määrä) sekä käyttäjän lisäämät reitit.
 - Käyttäjä pystyy valitsemaan reitille yhden tai useamman luokittelun (kiipeilytyyppi, esim. boulderointi, köysikiipeily, trad). Mahdolliset luokat ovat tietokannassa.
-- Käyttäjä pystyy lähettämään toisen käyttäjän lisäämään reittiin liittyviä lisätietoja (esim. vinkkejä, kokemuksia ja arvioita reitistä), jotka näkyvät reitin sivulla.
-
-### Suunnitteilla
-
-- Kiipeilyn lokikirja: käyttäjä pystyy kirjaamaan omia kiipeilysuorituksiaan (reitti, päivämäärä, vaikeusaste, muistiinpanot), ja suoritukset näkyvät käyttäjäsivun tilastoissa.
+- Käyttäjä pystyy lähettämään kommenttiä toisen käyttäjän lisäämään reittiin liittyviä lisätietoja (esim. vinkkejä, kokemuksia ja arvioita reitistä), jotka näkyvät reitin sivulla.
 
 ## Sovelluksen testaaminen
 

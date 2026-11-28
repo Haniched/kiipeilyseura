@@ -11,6 +11,9 @@ app = Flask(__name__)
 app.secret_key = config.secret_key
 db.ensure_schema()
 
+GRADES = ["4", "5", "6A", "6B", "6C", "7A", "7B", "7C", "8A", "8B", "8C", "9A", "9B", "9C"]
+TYPES = ["Bouldering", "Toprope", "Lead", "Speed"]
+
 def require_login():
     if "user_id" not in session:
         abort(403)
@@ -18,7 +21,7 @@ def require_login():
 @app.route("/")
 def index():
     threads = forum.get_threads()
-    return render_template("index.html", threads=threads)
+    return render_template("index.html", threads=threads, grades=GRADES, types=TYPES)
 
 # Thread routes
 
@@ -29,15 +32,23 @@ def new_thread():
     title = request.form["title"].strip()
     content = request.form["content"].strip()
     climbing_type = request.form["climbing_type"]
+    place = request.form["place"].strip()
+    grade = request.form["grade"]
+
     if not title or len(title) > 20:
         abort(403)
+    if climbing_type not in TYPES:
+        abort(403)
+    if not place or len(place) > 50:
+        abort(403)
+    if grade not in GRADES:
+        abort(403)
     if not content or len(content) > 5000:
-        abort(403)
-    if climbing_type not in ["Bouldering", "Toprope", "Lead", "Speed"]:
-        abort(403)
+            abort(403)
+        
     user_id = session["user_id"]
 
-    thread_id = forum.add_thread(title, content, user_id, climbing_type)
+    thread_id = forum.add_thread(title, content, user_id, climbing_type, place, grade)
     return redirect("/thread/" + str(thread_id))
 
 @app.route("/thread/<int:thread_id>")
@@ -58,15 +69,16 @@ def edit_thread(thread_id):
         abort(403)  
 
     if request.method == "GET":
-        return render_template("edit.html", thread=thread)
+        return render_template("edit.html", thread=thread, grades=GRADES, types=TYPES)
 
     if request.method == "POST":
         content = request.form["content"]
         if not content or len(content) > 5000:
             abort(403)
         climbing_type = request.form["climbing_type"]
-        forum.update_thread(thread["id"], content)
-        forum.update_thread_type(thread["id"], climbing_type)
+        place = request.form["place"]
+        grade = request.form["grade"]
+        forum.update_thread(thread["id"], content, climbing_type, place, grade)
         return redirect("/thread/" + str(thread["id"]))
 
 @app.route("/remove_thread/<int:thread_id>", methods=["GET", "POST"])
@@ -89,6 +101,7 @@ def remove_thread(thread_id):
         return redirect("/thread/" + str(thread_id))
 
 # Message routes
+
 @app.route("/new_message", methods=["POST"])
 def new_message():
     require_login()

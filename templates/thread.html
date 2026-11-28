@@ -6,16 +6,19 @@
 </head>
 
 <body>
+  
   <h1><a href="/">Kiipeilyseura</a></h1>
-  <h2>{{ thread.title }}</h2>
-  <p>Kiipeilylaji: {{ thread.climbing_type }}</p>
-
-<!--Thread post-->
+  
+  <!--Thread post-->
   <div class="thread-post">
+  <h2>{{ thread.title }}</h2>
   <p>
     <a href="/user/{{ thread.user_id }}">{{ thread.username }}</a>
     ({{ thread.sent_at }})
   </p>
+  <p>Kiipeilylaji: {{ thread.climbing_type }}</p>
+  <p>Paikka: {{ thread.place }} </p>
+  <p>Vaikeusaste: {{ thread.grade }} </p>
   <p>{{ thread.content }}</p>
   {% if thread.user_id == session.user_id %}
   <p>
@@ -25,7 +28,7 @@
   {% endif %}
 </div>
 
-<!--Thread comments-->
+<!--Comments-->
 
   {% for message in messages %}
 <div class="message {% if message.user_id == thread.user_id %}by-owner{% endif %}">
@@ -44,6 +47,7 @@
 </div>
 <hr />
 {% endfor %}
+
   {% if session.user_id %}
   <h4>Uusi viesti</h4>
 

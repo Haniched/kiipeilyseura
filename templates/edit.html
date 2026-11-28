@@ -2,7 +2,7 @@
 <html>
 
 <head>
-  <title>Viestin muokkaus</title>
+  <title>Muokkaus</title>
 </head>
 
 <body>
@@ -14,14 +14,26 @@
     </p>
     <p>
       Kiipeilylaji:<br />
-      <label><input type="radio" name="climbing_type" value="Bouldering" {% if thread.climbing_type == "Bouldering" %}checked{% endif %} required /> Bouldering</label>
-      <label><input type="radio" name="climbing_type" value="Lead" {% if thread.climbing_type == "Lead" %}checked{% endif %} /> Lead</label>
-      <label><input type="radio" name="climbing_type" value="Top Rope" {% if thread.climbing_type == "Top Rope" %}checked{% endif %} /> Top Rope</label>
-      <label><input type="radio" name="climbing_type" value="Speed" {% if thread.climbing_type == "Speed" %}checked{% endif %} /> Speed</label>
+      {% for t in types %}
+      <label><input type="radio" name="climbing_type" value="{{ t }}" {% if thread.climbing_type == t %}checked{% endif %} required /> {{ t }}</label>
+      {% endfor %}
+    </p>
+    <p>
+      Paikka:<br />
+      <input type="text" name="place" value="{{ thread.place }}" required />
+    </p>
+    <p>
+      Vaikeusaste:<br />
+      <select name="grade" required>
+        {% for g in grades %}
+        <option value="{{ g }}" {% if thread.grade == g %}selected{% endif %}>{{ g }}</option>
+        {% endfor %}
+      </select>
     </p>
     <input type="submit" value="Lähetä" />
   </form>
-  {% elif message %}
+  {% endif %}
+  {% if message %}
   <form action="/edit_message/{{ message.id }}" method="post">
     <p>
       Viesti:<br />
