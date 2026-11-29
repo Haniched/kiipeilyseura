@@ -1,8 +1,8 @@
 # flask run
-from email import message
+from concurrent.futures import thread
 import sqlite3
-from flask import Flask, abort, redirect, render_template, request, session, flash, g
-import db, config, math, time, secrets, markupsafe
+from flask import Flask, abort, redirect, render_template, request, session, flash
+import db, config, math, secrets, markupsafe
 import forum, users
 
 app = Flask(__name__)
@@ -83,10 +83,9 @@ def edit_thread(thread_id):
     require_login()
 
     thread = forum.get_thread(thread_id)
-    require_owner(thread)
-
     if not thread:
         abort(404)
+    require_owner(thread)
 
     if request.method == "GET":
         return render_template("edit.html", thread=thread, grades=GRADES, types=TYPES)
@@ -107,10 +106,9 @@ def remove_thread(thread_id):
     require_login()
 
     thread = forum.get_thread(thread_id)
-    require_owner(thread)
-
     if not thread:
         abort(404)
+    require_owner(thread)
 
     if request.method == "GET":
         return render_template("remove.html", thread=thread)
@@ -148,9 +146,9 @@ def edit_message(message_id):
     require_login()
 
     message = forum.get_message(message_id)
-    require_owner(message)
     if not message:
         abort(404)
+    require_owner(message)
 
     if request.method == "GET":
         return render_template("edit.html", message=message)

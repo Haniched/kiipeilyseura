@@ -1,4 +1,3 @@
-CREATE INDEX idx_thread_messages ON messages (thread_id);
 
 CREATE TABLE users (
     id INTEGER PRIMARY KEY,
@@ -25,3 +24,5 @@ CREATE TABLE messages (
     thread_id INTEGER REFERENCES threads
 );
 
+
+CREATE INDEX idx_thread_messages ON messages (thread_id);

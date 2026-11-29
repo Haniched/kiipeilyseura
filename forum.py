@@ -1,4 +1,3 @@
-from urllib import request
 import db
 
 def get_threads(page, page_size):
@@ -45,14 +44,6 @@ def add_message(content, user_id, thread_id):
     sql = """INSERT INTO messages (content, sent_at, user_id, thread_id)
              VALUES (?, datetime('now'), ?, ?)"""
     db.execute(sql, [content, user_id, thread_id])
-
-def new_message():
-    content = request.form["content"]
-    user_id = session["user_id"]
-    thread_id = request.form["thread_id"]
-
-    forum.add_message(content, user_id, thread_id)
-    return redirect("/thread/" + str(thread_id))
 
 def update_thread(thread_id, content, climbing_type, place, grade):
     sql = "UPDATE threads SET content = ?, climbing_type = ?, place = ?, grade = ? WHERE id = ?"

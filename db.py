@@ -16,7 +16,7 @@ def ensure_schema():
         con.commit()
     con.close()
 
-def execute(sql, params=[]):
+def execute(sql, params=()):
     con = get_connection()
     try:
         result = con.execute(sql, params)
@@ -28,7 +28,7 @@ def execute(sql, params=[]):
 def last_insert_id():
     return g.last_insert_id
     
-def query(sql, params=[]):
+def query(sql, params=()):
     con = get_connection()
     result = con.execute(sql, params).fetchall()
     con.close()
