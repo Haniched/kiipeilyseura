@@ -30,7 +30,6 @@
             <a href="/thread/{{ result.thread_id }}">
                 {{ result.thread_title }}
             </a>
-            <span>[{{ result.climbing_type }}]</span>
             <span>[{{ result.grade }}]</span>
             <span>[{{ result.place }}]</span>
             <br />
@@ -39,5 +38,12 @@
         {% endfor %}
         </ul>
         {% endif %}
+
+  <p>
+    <a href="/{{ page - 1 }}">&lt;&lt;</a>
+    Sivu {{ page }}/{{ page_count }}
+    <a href="/{{ page + 1 }}">&gt;&gt;</a>
+  </p>
+  <hr />
     </body>
 </html>

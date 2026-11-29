@@ -1,13 +1,21 @@
 <!DOCTYPE html>
 <html>
-
-<head>
-  <title>Kiipeilyseura</title>
-</head>
-
-<body>
-  <h1>Kiipeilyseura</h1>
-
+  
+  <head>
+    <title>Kiipeilyseura</title>
+  </head>
+  
+  <body>
+    <h1>Kiipeilyseura</h1>
+    
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      {% for message in messages %}
+          <div class="flash">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+    {% endwith %}
+    
   <!--User authentication links-->
 
   <p>
@@ -41,7 +49,7 @@
   <p>
     <a href="/thread/{{ thread.id }}">{{ thread.title }}</a>
     <br />
-      {{ thread.climbing_type }} / {{ thread.grade }} <br />
+      {{ thread.grade }} <br />
       {{ thread.place }} <br />
     {{ thread.total }} viestit, uusin {{ thread.last }}
   </p>
@@ -53,30 +61,22 @@
   {% if session.user_id %}
   <h2>Lisää uusi reitti</h2>
   
-  {% with messages = get_flashed_messages() %}
-  {% if messages %}
-    {% for message in messages %}
-        <div class="flash-message" hidden>{{ message }}</div>
-    {% endfor %}
-  {% endif %}
-  {% endwith %}
-
-<script>
-  const flash = document.querySelector(".flash-message");
-  if (flash) {
-    alert(flash.textContent);
-  }
-</script>
-  
   <form action="/new_thread" method="post">
     <p>
       <label for="title">Otsikko</label>:<br />
       <input type="text" id="title" name="title" maxlength="20" required/>
     </p>
     <p>
-      <label for="climbing_type">Kiipeilylaji</label>:<br />
-      {% for t in types %}
-      <label><input type="radio" id="climbing_type_{{ t }}" name="climbing_type" value="{{ t }}" required /> {{ t }}</label>
+      {% for title, values in all_classes.items() %}
+        <fieldset>
+        <legend>{{ title }}</legend>
+        {% for id, value in values %}
+          <label>
+          <input type="checkbox" name="classes" value="{{ id }}" />
+          {{ value }}
+          </label>
+        {% endfor %}
+        </fieldset>
       {% endfor %}
     </p>
     <p>
@@ -85,21 +85,17 @@
     </p>
     <p>
       <label for="grade">Vaikeusaste</label>:<br />
-      <select id="grade" name="grade">
-      {% for g in grades %}
-      <option value="{{ g }}">{{ g }}</option>
-      {% endfor %}
-      </select>
+      <input type="text" id="grade" name="grade" maxlength="10" required></input>
     </p>
     <p>
-      <label for="content">Tiedot</label>:<br />
+      Tiedot:<br />
       <textarea id="content" name="content" rows="5" cols="40" maxlength="5000"></textarea>
     </p>
     <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
     <input type="submit" value="Lähetä" />
   </form>
   {% endif %}
-
+  
   <p>
     <a href="/{{ page - 1 }}">&lt;&lt;</a>
     Sivu {{ page }}/{{ page_count }}

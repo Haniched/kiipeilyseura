@@ -6,35 +6,44 @@
 </head>
 
 <body>
+  <!--edit thread-->
   {% if thread %}
+  <h2>Muokkaa reittisi {{ thread.title }}</h2>
   <form action="/edit_thread/{{ thread.id }}" method="post">
-    <p>
-      Kiipeilylaji:<br />
-      {% for t in types %}
-      <label><input type="radio" name="climbing_type" value="{{ t }}" {% if thread.climbing_type == t %}checked{% endif %} required /> {{ t }}</label>
+    
+   {% for title, values in all_classes.items() %}
+      <fieldset>
+      <legend>{{ title }}</legend>
+      {% for id, value in values %}
+        <label>
+          <input type="checkbox" name="classes" value="{{ id }}"
+          {% if id in selected %}checked{% endif %} />
+            {{ value }}
+        </label>
       {% endfor %}
-    </p>
+      </fieldset>
+  {% endfor %}
+
     <p>
       Paikka:<br />
       <input type="text" name="place" value="{{ thread.place }}" required />
     </p>
     <p>
       Vaikeusaste:<br />
-      <select name="grade" required>
-        {% for g in grades %}
-        <option value="{{ g }}" {% if thread.grade == g %}selected{% endif %}>{{ g }}</option>
-        {% endfor %}
-      </select>
+      <input type="text" id="grade" name="grade" maxlength="10" value="{{ thread.grade }}" required> </input>
     </p>
     <p>
-      Viesti:<br />
+      Tiedot:<br />
       <textarea name="content" rows="5" cols="40">{{ thread.content }}</textarea>
     </p>
     <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
     <input type="submit" value="Lähetä" />
   </form>
   {% endif %}
+
+  <!--edit message-->
   {% if message %}
+  <h2>Muokkaa viestiäsi</h2>
   <form action="/edit_message/{{ message.id }}" method="post">
     <p>
       Viesti:<br />
@@ -44,6 +53,16 @@
     <input type="submit" value="Lähetä" />
   </form>
   {% endif %}
+
+  {% with messages = get_flashed_messages() %}
+  {% if messages %}
+    <div class="flash">
+      {% for message in messages %}
+        <p>{{ message }}</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+  {% endwith %}
 </body>
 
 </html>
