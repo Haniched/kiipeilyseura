@@ -16,7 +16,9 @@
       <a href="/user/{{ thread.user_id }}">{{ thread.username }}</a>
       ({{ thread.sent_at }})
     </p>
-    <p>Kiipeilylaji: {{ thread.climbing_type }}</p>
+    {% for title, items in classes | groupby("title") %}
+    <p>{{ title }}: {% for c in items %}{{ c.value }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+    {% endfor %}
     <p>Paikka: {{ thread.place }} </p>
     <p>Vaikeusaste: {{ thread.grade }} </p>
     <p>{{ thread.content | show_lines }}</p>

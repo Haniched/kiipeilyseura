@@ -1,16 +1,11 @@
-# flask run
-from concurrent.futures import thread
+import math, secrets
 import sqlite3
+import markupsafe
 from flask import Flask, abort, redirect, render_template, request, session, flash
-import db, config, math, secrets, markupsafe
-import forum, users
+import config, forum, users
 
 app = Flask(__name__)
 app.secret_key = config.secret_key
-db.ensure_schema()
-
-TYPES = ["Bouldering", "Toprope", "Lead", "Speed"]
-GRADES = ["4", "5", "6A", "6B", "6C", "7A", "7B", "7C", "8A", "8B", "8C", "9A", "9B", "9C"]
 
 def require_login():
     if "user_id" not in session:
@@ -19,18 +14,41 @@ def require_login():
 def require_owner(item):
     if "user_id" not in session or item["user_id"] != session["user_id"]:
         abort(403)
-        
+
 def check_csrf():
     if request.form["csrf_token"] != session["csrf_token"]:
         abort(403)
+
+def get_class_ids():
+    """Valitut luokat lomakkeelta. Kaikkien on oltava tietokannassa."""
+    selected = request.form.getlist("classes")
+    valid = {str(class_id)
+             for values in forum.get_all_classes().values()
+             for class_id, _ in values}
+    
+    if any(class_id not in valid for class_id in selected):
+        abort(403)
+        
+    return [int(class_id) for class_id in selected]
+
+def check_classes(selected):
+    for title, values in forum.get_all_classes().items():
+        if not any(class_id in selected for class_id, _ in values):
+            flash("VIRHE: valitse vähintään yksi vaihtoehto: " + title)
+            abort(403)
+
+def check_place_and_grade(place, grade):
+    if not place or len(place) > 50:
+        abort(403)
+    if not grade or len(grade) > 10:
+        abort(403)  
 
 @app.route("/")
 @app.route("/<int:page>")
 def index(page=1):
     page_size = 10
     thread_count = forum.thread_count()
-    page_count = math.ceil(thread_count / page_size)
-    page_count = max(page_count, 1)
+    page_count = max(math.ceil(thread_count / page_size), 1)
 
     if page < 1:
         return redirect("/1")
@@ -38,36 +56,34 @@ def index(page=1):
         return redirect("/" + str(page_count))
 
     threads = forum.get_threads(page, page_size)
-    return render_template("index.html", page=page, page_count=page_count, threads=threads, types=TYPES, grades=GRADES)
+    return render_template("index.html", 
+                           page=page, 
+                           page_count=page_count, 
+                           threads=threads, 
+                           all_classes=forum.get_all_classes())
 
 # Thread routes
 
 @app.route("/new_thread", methods=["POST"])
 def new_thread():
-    check_csrf()
     require_login()
+    check_csrf()
 
     title = request.form["title"].strip()
     content = request.form["content"].strip()
-    climbing_type = request.form["climbing_type"]
     place = request.form["place"].strip()
-    grade = request.form["grade"]
+    grade = request.form["grade"].strip()
+    class_ids = get_class_ids()
 
     if not title or len(title) > 20:
         abort(403)
-    if climbing_type not in TYPES:
-        abort(403)
-    if not place or len(place) > 50:
-        abort(403)
-    if grade not in GRADES:
-        abort(403)
+    check_place_and_grade(place, grade)
     if not content or len(content) > 5000:
         flash("VIRHE: sisältö on tyhjä tai liian pitkä")
         return redirect("/")
-        
-    user_id = session["user_id"]
-
-    thread_id = forum.add_thread(title, content, user_id, climbing_type, place, grade)
+    
+    thread_id = forum.add_thread(title, content, session["user_id"],
+                                 place, grade, class_ids)
     return redirect("/thread/" + str(thread_id))
 
 @app.route("/thread/<int:thread_id>")
@@ -76,35 +92,39 @@ def show_thread(thread_id):
     if not thread:
         abort(404)
     messages = forum.get_messages(thread_id)
-    return render_template("thread.html", thread=thread, messages=messages)
+    classes = forum.get_thread_classes(thread_id)
+    return render_template("thread.html", thread=thread, messages=messages, classes=classes)
 
 @app.route("/edit_thread/<int:thread_id>", methods=["GET", "POST"])
 def edit_thread(thread_id):
     require_login()
-
     thread = forum.get_thread(thread_id)
     if not thread:
         abort(404)
     require_owner(thread)
 
     if request.method == "GET":
-        return render_template("edit.html", thread=thread, grades=GRADES, types=TYPES)
+        selected = [c["id"] for c in forum.get_thread_classes(thread_id)]
+        return render_template("edit.html", thread=thread, selected=selected,
+                               all_classes=forum.get_all_classes())
 
     if request.method == "POST":
         check_csrf()
-        content = request.form["content"]
+        content = request.form["content"].strip()
+        place = request.form["place"].strip()
+        grade = request.form["grade"].strip()
+        class_ids = get_class_ids()
+
         if not content or len(content) > 5000:
             abort(403)
-        climbing_type = request.form["climbing_type"]
-        place = request.form["place"]
-        grade = request.form["grade"]
-        forum.update_thread(thread["id"], content, climbing_type, place, grade)
+        check_place_and_grade(place, grade)
+
+        forum.update_thread(thread_id, content, place, grade, class_ids)
         return redirect("/thread/" + str(thread["id"]))
 
 @app.route("/remove_thread/<int:thread_id>", methods=["GET", "POST"])
 def remove_thread(thread_id):
     require_login()
-
     thread = forum.get_thread(thread_id)
     if not thread:
         abort(404)
@@ -121,7 +141,6 @@ def remove_thread(thread_id):
         return redirect("/thread/" + str(thread_id))
 
 # Message routes
-
 @app.route("/new_message", methods=["POST"])
 def new_message():
     check_csrf()
@@ -144,7 +163,6 @@ def new_message():
 @app.route("/edit_message/<int:message_id>", methods=["GET", "POST"])
 def edit_message(message_id):
     require_login()
-
     message = forum.get_message(message_id)
     if not message:
         abort(404)
@@ -163,7 +181,7 @@ def edit_message(message_id):
 
 @app.route("/remove_message/<int:message_id>", methods=["GET", "POST"])
 def remove_message(message_id):
-
+    require_login()
     message = forum.get_message(message_id)
     if not message:
         abort(404)
@@ -177,7 +195,6 @@ def remove_message(message_id):
         if "continue" in request.form:
             forum.remove_message(message["id"])
         return redirect("/thread/" + str(message["thread_id"]))
-
 
 # User routes
 @app.route("/register", methods=["GET", "POST"])
@@ -204,7 +221,7 @@ def register():
         try:
             users.create_user(username, password1)
             flash("Tunnuksen luominen onnistui, voit nyt kirjautua sisään")
-            return redirect("/login")
+            return redirect("/")
         except sqlite3.IntegrityError:
             flash("VIRHE: Valitsemasi tunnus on jo varattu")
             filled = {"username": username}
@@ -228,9 +245,9 @@ def login():
             session["username"] = username
             session["csrf_token"] = secrets.token_hex(16)
             return redirect(next_page)
-        else:
-            flash("VIRHE: Väärä tunnus tai salasana")
-            return render_template("login.html", next_page=next_page)
+
+        flash("VIRHE: Väärä tunnus tai salasana")
+        return render_template("login.html", next_page=next_page)
 
 @app.route("/logout")
 def logout():
@@ -251,21 +268,23 @@ def show_user(user_id):
 @app.route("/search")
 def search():
     query = request.args.get("query")
-    results = forum.search(query) if query else []
-    return render_template("search.html", query=query, results=results)
+    page = request.args.get("page", 1, type=int)
+    page_size = 10
+
+    if not query:
+        return render_template("search.html", query=query, results=[],
+                               page=1, page_count=1, count=0)
+
+    count = forum.search_count(query)
+    page_count = max(math.ceil(count / page_size), 1)
+    page = max(1, min(page, page_count))
+    results = forum.search(query, page, page_size)
+    return render_template("search.html", query=query, results=results,
+                           page=page, page_count=page_count, count=count)
+
 
 @app.template_filter()
 def show_lines(content):
     content = str(markupsafe.escape(content))
     content = content.replace("\n", "<br />")
     return markupsafe.Markup(content)
-
-# @app.before_request
-# def before_request():
-#     g.start_time = time.time()
-
-# @app.after_request
-# def after_request(response):
-#     elapsed_time = round(time.time() - g.start_time, 2)
-#     print("elapsed time:", elapsed_time, "s")
-#     return response
