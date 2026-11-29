@@ -1,3 +1,5 @@
+CREATE INDEX idx_thread_messages ON messages (thread_id);
+
 CREATE TABLE users (
     id INTEGER PRIMARY KEY,
     username TEXT UNIQUE,
@@ -8,8 +10,8 @@ CREATE TABLE threads (
     id INTEGER PRIMARY KEY,
     title TEXT,
     content TEXT,
-    sent_at TEXT,
     user_id INTEGER REFERENCES users,
+    sent_at TEXT,
     climbing_type TEXT NOT NULL DEFAULT 'Bouldering',
     place TEXT,
     grade TEXT

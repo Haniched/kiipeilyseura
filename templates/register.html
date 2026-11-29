@@ -6,19 +6,11 @@
 </head>
 
 <body>
-  {% with messages = get_flashed_messages() %}
-  {% if messages %}
-    <div class="flash">
-      {% for message in messages %}
-        <p>{{ message }}</p>
-      {% endfor %}
-    </div>
-  {% endif %}
-{% endwith %}
-  <form action="/create" method="post">
+  <h1>Rekisteröinti</h1>
+  <form action="/register" method="post">
     <p>
       Tunnus: <br />
-      <input type="text" name="username" />
+      <input type="text" name="username" value="{{ filled.username }}" maxlength="16" />
     </p>
     <p>
       Salasana: <br />
@@ -30,6 +22,17 @@
     </p>
     <input type="submit" value="Luo tunnus" />
   </form>
+
+  {% with messages = get_flashed_messages() %}
+  {% if messages %}
+    <div class="flash">
+      {% for message in messages %}
+        <p>{{ message }}</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+  {% endwith %}
+
 </body>
 
 </html>

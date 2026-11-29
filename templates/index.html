@@ -24,11 +24,11 @@
 
   <form action="/search" method="get">
     <p>
-      Hakusana:
+      <label for="query">Hakusana:</label>
       {% if query %}
-      <input type="text" name="query" value="{{ query }}" />
+      <input type="text" id="query" name="query" value="{{ query }}" />
       {% else %}
-      <input type="text" name="query" />
+      <input type="text" id="query" name="query" />
       {% endif %}
     </p>
     <input type="submit" value="Hae" />
@@ -41,48 +41,71 @@
   <p>
     <a href="/thread/{{ thread.id }}">{{ thread.title }}</a>
     <br />
-      {{ thread.climbing_type }}<br />
-    {{ thread.total }} reitit, uusin {{ thread.last }}
+      {{ thread.climbing_type }} / {{ thread.grade }} <br />
+      {{ thread.place }} <br />
+    {{ thread.total }} viestit, uusin {{ thread.last }}
   </p>
   <hr />
   {% endfor %}
 
  <!--New thread form -->
-
+  
   {% if session.user_id %}
   <h2>Lisää uusi reitti</h2>
+  
+  {% with messages = get_flashed_messages() %}
+  {% if messages %}
+    {% for message in messages %}
+        <div class="flash-message" hidden>{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+  {% endwith %}
 
+<script>
+  const flash = document.querySelector(".flash-message");
+  if (flash) {
+    alert(flash.textContent);
+  }
+</script>
+  
   <form action="/new_thread" method="post">
     <p>
-      Otsikko:<br />
-      <input type="text" name="title" maxlength="20" required/>
+      <label for="title">Otsikko</label>:<br />
+      <input type="text" id="title" name="title" maxlength="20" required/>
     </p>
     <p>
-      Kiipeilylaji:<br />
+      <label for="climbing_type">Kiipeilylaji</label>:<br />
       {% for t in types %}
-      <label><input type="radio" name="climbing_type" value="{{ t }}" required /> {{ t }}</label>
+      <label><input type="radio" id="climbing_type_{{ t }}" name="climbing_type" value="{{ t }}" required /> {{ t }}</label>
       {% endfor %}
     </p>
     <p>
-      Paikka:<br />
-      <input type="text" name="place" maxlength="50" required />
+      <label for="place">Paikka</label>:<br />
+      <input type="text" id="place" name="place" maxlength="50" required />
     </p>
     <p>
-      Vaikeusaste:<br />
-      <select name="grade">
+      <label for="grade">Vaikeusaste</label>:<br />
+      <select id="grade" name="grade">
       {% for g in grades %}
       <option value="{{ g }}">{{ g }}</option>
       {% endfor %}
       </select>
     </p>
     <p>
-      Tiedot:<br />
-      <textarea name="content" rows="5" cols="40" maxlength="5000"></textarea>
+      <label for="content">Tiedot</label>:<br />
+      <textarea id="content" name="content" rows="5" cols="40" maxlength="5000"></textarea>
     </p>
+    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
     <input type="submit" value="Lähetä" />
   </form>
   {% endif %}
 
+  <p>
+    <a href="/{{ page - 1 }}">&lt;&lt;</a>
+    Sivu {{ page }}/{{ page_count }}
+    <a href="/{{ page + 1 }}">&gt;&gt;</a>
+  </p>
+  <hr />
 </body>
 
 </html>

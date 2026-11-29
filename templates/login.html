@@ -8,16 +8,6 @@
 <body>
   <h1>Kirjaudu sisään</h1>
 
-  {% with messages = get_flashed_messages() %}
-  {% if messages %}
-    <div class="flash">
-      {% for message in messages %}
-        <p>{{ message }}</p>
-      {% endfor %}
-    </div>
-  {% endif %}
-{% endwith %}
-
   <form action="/login" method="post">
     <p>
       Tunnus: <br />
@@ -28,9 +18,27 @@
       <input type="password" name="password" />
     </p>
     <input type="submit" value="Kirjaudu" />
+    {% if next_page %}
+    <input type="hidden" name="next_page" value="{{ next_page }}" />
+    {% else %}
+    <input type="hidden" name="next_page" value="/" />
+    {% endif %}
   </form>
-
+  
+  {% with messages = get_flashed_messages() %}
+  {% if messages %}
+    <div class="flash">
+      {% for message in messages %}
+        <p>{{ message }}</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+  {% endwith %}
   <hr />
+  
+  <p> 
+    <a href="/register">Rekisteröidy</a> 
+  </p>
 
   <p>
     <a href="/">Etusivulle</a>

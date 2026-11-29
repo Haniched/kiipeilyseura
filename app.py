@@ -1,34 +1,52 @@
 # flask run
 from email import message
 import sqlite3
-from flask import Flask, abort, redirect, render_template, request, session, flash
-from werkzeug.security import generate_password_hash, check_password_hash
-import db
-import config
+from flask import Flask, abort, redirect, render_template, request, session, flash, g
+import db, config, math, time, secrets, markupsafe
 import forum, users
 
 app = Flask(__name__)
 app.secret_key = config.secret_key
 db.ensure_schema()
 
-GRADES = ["4", "5", "6A", "6B", "6C", "7A", "7B", "7C", "8A", "8B", "8C", "9A", "9B", "9C"]
 TYPES = ["Bouldering", "Toprope", "Lead", "Speed"]
+GRADES = ["4", "5", "6A", "6B", "6C", "7A", "7B", "7C", "8A", "8B", "8C", "9A", "9B", "9C"]
 
 def require_login():
     if "user_id" not in session:
         abort(403)
 
+def require_owner(item):
+    if "user_id" not in session or item["user_id"] != session["user_id"]:
+        abort(403)
+        
+def check_csrf():
+    if request.form["csrf_token"] != session["csrf_token"]:
+        abort(403)
+
 @app.route("/")
-def index():
-    threads = forum.get_threads()
-    return render_template("index.html", threads=threads, grades=GRADES, types=TYPES)
+@app.route("/<int:page>")
+def index(page=1):
+    page_size = 10
+    thread_count = forum.thread_count()
+    page_count = math.ceil(thread_count / page_size)
+    page_count = max(page_count, 1)
+
+    if page < 1:
+        return redirect("/1")
+    if page > page_count:
+        return redirect("/" + str(page_count))
+
+    threads = forum.get_threads(page, page_size)
+    return render_template("index.html", page=page, page_count=page_count, threads=threads, types=TYPES, grades=GRADES)
 
 # Thread routes
 
 @app.route("/new_thread", methods=["POST"])
 def new_thread():
-    if "user_id" not in session:
-        abort(403)
+    check_csrf()
+    require_login()
+
     title = request.form["title"].strip()
     content = request.form["content"].strip()
     climbing_type = request.form["climbing_type"]
@@ -44,7 +62,8 @@ def new_thread():
     if grade not in GRADES:
         abort(403)
     if not content or len(content) > 5000:
-            abort(403)
+        flash("VIRHE: sisältö on tyhjä tai liian pitkä")
+        return redirect("/")
         
     user_id = session["user_id"]
 
@@ -61,17 +80,19 @@ def show_thread(thread_id):
 
 @app.route("/edit_thread/<int:thread_id>", methods=["GET", "POST"])
 def edit_thread(thread_id):
+    require_login()
+
     thread = forum.get_thread(thread_id)
-    
+    require_owner(thread)
+
     if not thread:
         abort(404)
-    if "user_id" not in session or thread["user_id"] != session["user_id"]:
-        abort(403)  
 
     if request.method == "GET":
         return render_template("edit.html", thread=thread, grades=GRADES, types=TYPES)
 
     if request.method == "POST":
+        check_csrf()
         content = request.form["content"]
         if not content or len(content) > 5000:
             abort(403)
@@ -83,18 +104,19 @@ def edit_thread(thread_id):
 
 @app.route("/remove_thread/<int:thread_id>", methods=["GET", "POST"])
 def remove_thread(thread_id):
-    if "user_id" not in session:
-        abort(403)
+    require_login()
+
     thread = forum.get_thread(thread_id)
+    require_owner(thread)
+
     if not thread:
         abort(404)
-    if thread["user_id"] != session["user_id"]:
-        abort(403)
 
     if request.method == "GET":
         return render_template("remove.html", thread=thread)
 
     if request.method == "POST":
+        check_csrf()
         if "continue" in request.form:
             forum.remove_thread(thread_id)
             return redirect("/")
@@ -104,6 +126,7 @@ def remove_thread(thread_id):
 
 @app.route("/new_message", methods=["POST"])
 def new_message():
+    check_csrf()
     require_login()
 
     content = request.form["content"]
@@ -112,8 +135,6 @@ def new_message():
 
     if not content or len(content) > 5000:
         abort(403)
-    if not forum.get_thread(thread_id):
-        abort(404)
     
     try:
         forum.add_message(content, user_id, thread_id)
@@ -124,17 +145,18 @@ def new_message():
 
 @app.route("/edit_message/<int:message_id>", methods=["GET", "POST"])
 def edit_message(message_id):
+    require_login()
+
     message = forum.get_message(message_id)
-    
+    require_owner(message)
     if not message:
         abort(404)
-    if "user_id" not in session or message["user_id"] != session["user_id"]:
-        abort(403)  
 
     if request.method == "GET":
         return render_template("edit.html", message=message)
 
     if request.method == "POST":
+        check_csrf()
         content = request.form["content"]
         if not content or len(content) > 5000:
             abort(403)
@@ -143,72 +165,74 @@ def edit_message(message_id):
 
 @app.route("/remove_message/<int:message_id>", methods=["GET", "POST"])
 def remove_message(message_id):
-    if "user_id" not in session:
-        abort(403)
+
     message = forum.get_message(message_id)
     if not message:
         abort(404)
-    if message["user_id"] != session["user_id"]:
-        abort(403)
+    require_owner(message)
 
     if request.method == "GET":
         return render_template("remove.html", message=message)
 
     if request.method == "POST":
+        check_csrf()
         if "continue" in request.form:
             forum.remove_message(message["id"])
         return redirect("/thread/" + str(message["thread_id"]))
 
 
-# User authentication routes
-@app.route("/register")
+# User routes
+@app.route("/register", methods=["GET", "POST"])
 def register():
-    return render_template("register.html")
+    if request.method == "GET":
+        return render_template("register.html", filled={})
 
-@app.route("/create", methods=["POST"])
-def create():
-    username = request.form["username"].strip()
-    password1 = request.form["password1"]
-    password2 = request.form["password2"]
+    if request.method == "POST":
+        username = request.form["username"].strip()
+        if not username:
+            flash("VIRHE: tunnus on tyhjä")
+            return redirect("/register")
+        password1 = request.form["password1"]
+        if not password1:
+            flash("VIRHE: salasana on tyhjä")
+            return redirect("/register")
+        password2 = request.form["password2"]
+    
+        if password1 != password2:
+            flash("VIRHE: Antamasi salasanat eivät ole samat")
+            filled = {"username": username}
+            return render_template("register.html", filled=filled)
 
-    if not username or len(username) > 20:
-        flash("VIRHE: tunnus on tyhjä tai liian pitkä")
-        return redirect("/register")
-    if not password1:
-        flash("VIRHE: salasana ei voi olla tyhjä")
-        return redirect("/register")
-    if password1 != password2:
-        flash("VIRHE: salasanat eivät ole samat")
-        return redirect("/register")
-    password_hash = generate_password_hash(password1)
-
-    try:
-        sql = "INSERT INTO users (username, password_hash) VALUES (?, ?)"
-        db.execute(sql, [username, password_hash])
-    except sqlite3.IntegrityError:
-        flash("VIRHE: tunnus on jo varattu")
-        return redirect("/register")
-
-    return "Tunnus luotu <br><a href='/'>Takaisin etusivulle</a>"   
+        try:
+            users.create_user(username, password1)
+            flash("Tunnuksen luominen onnistui, voit nyt kirjautua sisään")
+            return redirect("/login")
+        except sqlite3.IntegrityError:
+            flash("VIRHE: Valitsemasi tunnus on jo varattu")
+            filled = {"username": username}
+            return render_template("register.html", filled=filled)
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "GET":
-        return render_template("login.html")
+        return render_template("login.html", next_page=request.referrer)
 
-    username = request.form["username"]
-    password = request.form["password"]
+    if request.method == "POST":
+        username = request.form["username"]
+        password = request.form["password"]
+        next_page = request.form["next_page"]
+        if not next_page.startswith("/") or next_page.startswith("//"):
+            next_page = "/"
 
-    sql = "SELECT id, password_hash FROM users WHERE username = ?"
-    result = db.query(sql, [username])
-
-    if result and check_password_hash(result[0]["password_hash"], password):
-        session["user_id"] = result[0]["id"]
-        session["username"] = username
-        return redirect("/")
-
-    flash("Väärä tunnus tai salasana")
-    return redirect("/login")
+        user_id = users.check_login(username, password)
+        if user_id:
+            session["user_id"] = user_id
+            session["username"] = username
+            session["csrf_token"] = secrets.token_hex(16)
+            return redirect(next_page)
+        else:
+            flash("VIRHE: Väärä tunnus tai salasana")
+            return render_template("login.html", next_page=next_page)
 
 @app.route("/logout")
 def logout():
@@ -232,4 +256,18 @@ def search():
     results = forum.search(query) if query else []
     return render_template("search.html", query=query, results=results)
 
+@app.template_filter()
+def show_lines(content):
+    content = str(markupsafe.escape(content))
+    content = content.replace("\n", "<br />")
+    return markupsafe.Markup(content)
 
+# @app.before_request
+# def before_request():
+#     g.start_time = time.time()
+
+# @app.after_request
+# def after_request(response):
+#     elapsed_time = round(time.time() - g.start_time, 2)
+#     print("elapsed time:", elapsed_time, "s")
+#     return response

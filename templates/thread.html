@@ -7,37 +7,39 @@
 
 <body>
   
-  <h1><a href="/">Kiipeilyseura</a></h1>
+  <h1>Kiipeilyseura</h1>
   
   <!--Thread post-->
   <div class="thread-post">
-  <h2>{{ thread.title }}</h2>
-  <p>
-    <a href="/user/{{ thread.user_id }}">{{ thread.username }}</a>
-    ({{ thread.sent_at }})
-  </p>
-  <p>Kiipeilylaji: {{ thread.climbing_type }}</p>
-  <p>Paikka: {{ thread.place }} </p>
-  <p>Vaikeusaste: {{ thread.grade }} </p>
-  <p>{{ thread.content }}</p>
-  {% if thread.user_id == session.user_id %}
-  <p>
-    <a href="/edit_thread/{{ thread.id }}">Muokkaa</a> |
-    <a href="/remove_thread/{{ thread.id }}">Poista</a>
-  </p>
-  {% endif %}
-</div>
+    <h2>{{ thread.title }}</h2>
+    <p>
+      <a href="/user/{{ thread.user_id }}">{{ thread.username }}</a>
+      ({{ thread.sent_at }})
+    </p>
+    <p>Kiipeilylaji: {{ thread.climbing_type }}</p>
+    <p>Paikka: {{ thread.place }} </p>
+    <p>Vaikeusaste: {{ thread.grade }} </p>
+    <p>{{ thread.content | show_lines }}</p>
+    
+    {% if thread.user_id == session.user_id %}
+    <p>
+      <a href="/edit_thread/{{ thread.id }}">Muokkaa</a> |
+      <a href="/remove_thread/{{ thread.id }}">Poista</a>
+    </p>
+    {% endif %}
+  </div>
+  <hr />
 
 <!--Comments-->
 
   {% for message in messages %}
-<div class="message {% if message.user_id == thread.user_id %}by-owner{% endif %}">
+  <div class="message {% if message.user_id == thread.user_id %}by-owner{% endif %}">
   <p id="{{ message.id }}">
     <a href="/user/{{ message.user_id }}">{{ message.username }}</a>
     {% if message.user_id == thread.user_id %}(kirjoittaja){% endif %}
     ({{ message.sent_at }}):
   </p>
-  <p>{{ message.content }}</p>
+  <p>{{ message.content | show_lines }}</p>
   {% if message.user_id == session.user_id %}
   <p>
     <a href="/edit_message/{{ message.id }}">Muokkaa</a> |
@@ -53,13 +55,18 @@
 
   <form action="/new_message" method="post">
     <p>
-      Viesti:<br />
-      <textarea name="content" rows="5" cols="40"></textarea>
+      <label for="content">Viesti</label>:<br />
+      <textarea id="content" name="content" rows="5" cols="40" maxlength="5000"></textarea>
     </p>
     <input type="hidden" name="thread_id" value="{{ thread.id }}" />
+    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
     <input type="submit" value="Lähetä" />
   </form>
   <hr />
+  {% endif %}
+
+  {% if not session.user_id %}
+  <p> Jos halut lähetä viestiä, <a href="/login">kirjaudu sisään</a>.</p>
   {% endif %}
 
   <p>

@@ -9,6 +9,7 @@
   {% if thread %}
   <form action="/remove_thread/{{ thread.id }}" method="post">
     <p>Haluatko varmasti poistaa ketjun?</p>
+    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
     <input type="submit" name="continue" value="Jatka" />
     <input type="submit" name="cancel" value="Peruuta" />
   </form>
@@ -16,6 +17,7 @@
   {% elif message %}
   <form action="/remove_message/{{ message.id }}" method="post">
     <p>Haluatko varmasti poistaa viestin?</p>
+    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
     <input type="submit" name="continue" value="Jatka" />
     <input type="submit" name="cancel" value="Peruuta" />
   </form>

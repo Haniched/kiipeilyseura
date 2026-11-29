@@ -9,10 +9,6 @@
   {% if thread %}
   <form action="/edit_thread/{{ thread.id }}" method="post">
     <p>
-      Viesti:<br />
-      <textarea name="content" rows="5" cols="40">{{ thread.content }}</textarea>
-    </p>
-    <p>
       Kiipeilylaji:<br />
       {% for t in types %}
       <label><input type="radio" name="climbing_type" value="{{ t }}" {% if thread.climbing_type == t %}checked{% endif %} required /> {{ t }}</label>
@@ -30,6 +26,11 @@
         {% endfor %}
       </select>
     </p>
+    <p>
+      Viesti:<br />
+      <textarea name="content" rows="5" cols="40">{{ thread.content }}</textarea>
+    </p>
+    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
     <input type="submit" value="Lähetä" />
   </form>
   {% endif %}
@@ -39,6 +40,7 @@
       Viesti:<br />
       <textarea name="content" rows="5" cols="40">{{ message.content }}</textarea>
     </p>
+    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
     <input type="submit" value="Lähetä" />
   </form>
   {% endif %}
