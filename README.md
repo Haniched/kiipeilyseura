@@ -56,7 +56,7 @@ Sovellus vaatii Pythonin (3.10 tai uudempi) ja Flaskin.
 ### Testausohje
 
 1. Luo uusi tunnus sivulla *Luo tunnus* ja kirjaudu sisään.
-2. Lisää uusi reitti ja valitse sille yksi tai useampi kiipeilytyyppi.
+2. Lisää uusi reitti ja valitse sille yksi tai useampi kiipeilylajit, tai tyylit.
 3. Muokkaa reittiä ja poista se.
 4. Kirjaudu toisella tunnuksella ja lisää reittiin lisätietoja.
 5. Kokeile hakua hakusanalla ja kiipeilytyypin mukaan.
