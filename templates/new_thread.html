@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+  
+  <head>
+    <title>Kiipeilyseura</title>
+  </head>
+  
+  <body>
+    <h1>Kiipeilyseura</h1>
+    
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      {% for message in messages %}
+          <div class="flash">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+    {% endwith %}
+    
+  <!--User authentication links-->
+
+  <p>
+    {% if session.user_id %}
+    Hei, <a href="/user/{{ session.user_id }}">{{ session.username }}</a>! 
+    <a href="/logout">Kirjaudu ulos</a>
+    {% endif %}
+  </p>
+
+ <!--New thread form -->
+  
+  {% if session.user_id %}
+  <h2>Lisää uusi reitti</h2>
+  
+  <form action="/new_thread" method="post">
+    <p>
+      <label for="title">Otsikko</label>:<br />
+      <input type="text" id="title" name="title" value="{{ title or '' }}" maxlength="20" required/>
+    </p>
+    <p>
+      {% for title, values in all_classes.items() %}
+        <fieldset>
+        <legend>{{ title }}</legend>
+        {% for id, value in values %}
+          <label>
+          <input type="checkbox" name="classes" value="{{ id }}" />
+          {{ value }}
+          </label>
+        {% endfor %}
+        </fieldset>
+      {% endfor %}
+    </p>
+    <p>
+      <label for="place">Paikka</label>:<br />
+      <input type="text" id="place" name="place" value="{{ place }}" maxlength="50" required />
+    </p>
+    <p>
+      <label for="grade">Vaikeusaste (Font 4-9C / V-asteikko V0-V17 / YTS 5.9-5.15+) </label>:<br />
+      <input type="text" id="grade" name="grade" value="{{ grade }}" maxlength="10" required></input>
+    </p>
+    <p>
+      Tiedot:<br />
+      <textarea id="content" name="content" rows="5" cols="40" maxlength="5000">{{ content }}</textarea>
+    </p>
+    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
+    <input type="submit" value="Lähetä" />
+  </form>
+  {% endif %}
+  
+</body>
+
+</html>

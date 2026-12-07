@@ -55,6 +55,14 @@
   {% if session.user_id %}
   <h4>Uusi viesti</h4>
 
+   {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      {% for message in messages %}
+          <div class="flash">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+    {% endwith %}
+    
   <form action="/new_message" method="post">
     <p>
       <label for="content">Viesti</label>:<br />

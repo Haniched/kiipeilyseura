@@ -40,7 +40,7 @@ def add_thread(title, content, user_id, place, grade, class_ids):
     sql = """INSERT INTO threads (title, content, sent_at, user_id, place, grade)
              VALUES (?, ?, datetime('now'), ?, ?, ?)"""
     db.execute(sql, [title, content, user_id, place, grade])
-    thread_id = db.last_insert_id()          # ← 반드시 분류 INSERT보다 먼저!
+    thread_id = db.last_insert_id()          
     for class_id in set(class_ids):
         db.execute("INSERT INTO thread_classes (thread_id, class_id) VALUES (?, ?)",
                    [thread_id, class_id])

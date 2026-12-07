@@ -16,6 +16,8 @@ def require_owner(item):
         abort(403)
 
 def check_csrf():
+    if "csrf_token" not in request.form:
+        abort(403)
     if request.form["csrf_token"] != session["csrf_token"]:
         abort(403)
 
@@ -40,8 +42,10 @@ def check_classes(selected):
 def check_place_and_grade(place, grade):
     if not place or len(place) > 50:
         abort(403)
-    if not grade or len(grade) > 10:
+    if not grade or len(grade) > 5:
         abort(403)  
+
+# Routes
 
 @app.route("/")
 @app.route("/<int:page>")
@@ -63,29 +67,6 @@ def index(page=1):
                            all_classes=forum.get_all_classes())
 
 # Thread routes
-
-@app.route("/new_thread", methods=["POST"])
-def new_thread():
-    require_login()
-    check_csrf()
-
-    title = request.form["title"].strip()
-    content = request.form["content"].strip()
-    place = request.form["place"].strip()
-    grade = request.form["grade"].strip()
-    class_ids = get_class_ids()
-
-    if not title or len(title) > 20:
-        abort(403)
-    check_place_and_grade(place, grade)
-    if not content or len(content) > 5000:
-        flash("VIRHE: sisältö on tyhjä tai liian pitkä")
-        return redirect("/")
-    
-    thread_id = forum.add_thread(title, content, session["user_id"],
-                                 place, grade, class_ids)
-    return redirect("/thread/" + str(thread_id))
-
 @app.route("/thread/<int:thread_id>")
 def show_thread(thread_id):
     thread = forum.get_thread(thread_id)
@@ -94,6 +75,33 @@ def show_thread(thread_id):
     messages = forum.get_messages(thread_id)
     classes = forum.get_thread_classes(thread_id)
     return render_template("thread.html", thread=thread, messages=messages, classes=classes)
+
+@app.route("/new_thread", methods=["GET", "POST"])
+def new_thread():
+    require_login()
+    if request.method == "GET":
+        return render_template("new_thread.html", all_classes=forum.get_all_classes())
+    
+    check_csrf()
+    title = request.form["title"].strip()
+    content = request.form["content"].strip()
+    place = request.form["place"].strip()
+    grade = request.form["grade"].strip()
+    class_ids = get_class_ids()
+
+    if not title or len(title) > 20:
+        flash("VIRHE: otsikko on tyhjä tai liian pitkä")
+        return render_template("new_thread.html", title=title, content=content, place=place, grade=grade, all_classes=forum.get_all_classes())
+    check_classes(class_ids)
+    check_place_and_grade(place, grade)
+    if not content or len(content) > 5000:
+        flash("VIRHE: sisältö on tyhjä tai liian pitkä")
+        return render_template("new_thread.html", title=title, content=content, place=place, grade=grade, all_classes=forum.get_all_classes())
+    
+    thread_id = forum.add_thread(title, content, session["user_id"],
+                                 place, grade, class_ids)
+    return redirect("/thread/" + str(thread_id))
+
 
 @app.route("/edit_thread/<int:thread_id>", methods=["GET", "POST"])
 def edit_thread(thread_id):
@@ -114,9 +122,12 @@ def edit_thread(thread_id):
         place = request.form["place"].strip()
         grade = request.form["grade"].strip()
         class_ids = get_class_ids()
+        check_classes(class_ids)
 
         if not content or len(content) > 5000:
-            abort(403)
+            flash("VIRHE: sisältö on tyhjä tai liian pitkä")
+            return render_template("edit_thread/" + str(thread_id) + ".html", thread=thread, selected=class_ids,
+                                   all_classes=forum.get_all_classes())
         check_place_and_grade(place, grade)
 
         forum.update_thread(thread_id, content, place, grade, class_ids)
@@ -151,7 +162,8 @@ def new_message():
     user_id = session["user_id"]
 
     if not content or len(content) > 5000:
-        abort(403)
+        flash("VIRHE: sisältö on tyhjä tai liian pitkä")
+        return redirect("/thread/" + str(thread_id))
     
     try:
         forum.add_message(content, user_id, thread_id)
@@ -199,17 +211,21 @@ def remove_message(message_id):
 # User routes
 @app.route("/register", methods=["GET", "POST"])
 def register():
+    if "user_id" in session:
+        flash("Olet jo kirjautunut sisään")
+        return redirect("/")   
+    
     if request.method == "GET":
         return render_template("register.html", filled={})
 
     if request.method == "POST":
         username = request.form["username"].strip()
-        if not username:
+        if not username or len(username) > 20:
             flash("VIRHE: tunnus on tyhjä")
             return redirect("/register")
-        password1 = request.form["password1"]
-        if not password1:
-            flash("VIRHE: salasana on tyhjä")
+        password1 = request.form["password1"].strip()
+        if not password1 or len(password1) < 8:
+            flash("VIRHE: salasana on tyhjä tai liian lyhyt (vähintään 8 merkkiä)")
             return redirect("/register")
         password2 = request.form["password2"]
     
@@ -233,8 +249,8 @@ def login():
         return render_template("login.html", next_page=request.referrer)
 
     if request.method == "POST":
-        username = request.form["username"]
-        password = request.form["password"]
+        username = request.form["username"].strip()
+        password = request.form["password"].strip()
         next_page = request.form["next_page"]
         if not next_page.startswith("/") or next_page.startswith("//"):
             next_page = "/"
