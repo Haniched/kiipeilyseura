@@ -1,15 +1,27 @@
 <!DOCTYPE html>
 <html>
+  
+  <head>
+    <title>Muokkaus</title>
+  </head>
+  
+  <body>
+    <!--edit thread-->
+    {% if thread %}
+    <form action="/edit_thread/{{ thread.id }}" method="post">
+    <h2>Muokkaa reittisi {{ thread.title }}</h2>
 
-<head>
-  <title>Muokkaus</title>
-</head>
-
-<body>
-  <!--edit thread-->
-  {% if thread %}
-  <h2>Muokkaa reittisi {{ thread.title }}</h2>
-  <form action="/edit_thread/{{ thread.id }}" method="post">
+    <!-- Error Messages -->
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="flash">
+          {% for message in messages %}
+            <p>{{ message }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    
     
    {% for title, values in all_classes.items() %}
       <fieldset>
@@ -54,15 +66,6 @@
   </form>
   {% endif %}
 
-  {% with messages = get_flashed_messages() %}
-  {% if messages %}
-    <div class="flash">
-      {% for message in messages %}
-        <p>{{ message }}</p>
-      {% endfor %}
-    </div>
-  {% endif %}
-  {% endwith %}
 </body>
 
 </html>

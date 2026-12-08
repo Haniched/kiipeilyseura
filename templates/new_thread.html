@@ -41,7 +41,8 @@
         <legend>{{ title }}</legend>
         {% for id, value in values %}
           <label>
-          <input type="checkbox" name="classes" value="{{ id }}" />
+          <input type="checkbox" name="classes" value="{{ id }}" 
+          {% if id in (selected_classes or []) %}checked{% endif %}/>
           {{ value }}
           </label>
         {% endfor %}
@@ -54,11 +55,11 @@
     </p>
     <p>
       <label for="grade">Vaikeusaste (Font 4-9C / V-asteikko V0-V17 / YTS 5.9-5.15+) </label>:<br />
-      <input type="text" id="grade" name="grade" value="{{ grade }}" maxlength="10" required></input>
+      <input type="text" id="grade" name="grade" value="{{ grade }}" maxlength="5" required></input>
     </p>
     <p>
       Tiedot:<br />
-      <textarea id="content" name="content" rows="5" cols="40" maxlength="5000">{{ content }}</textarea>
+      <textarea id="content" name="content" rows="5" cols="40" maxlength="5000" required>{{ content }}</textarea>
     </p>
     <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
     <input type="submit" value="Lähetä" />

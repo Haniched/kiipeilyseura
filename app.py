@@ -37,7 +37,8 @@ def check_classes(selected):
     for title, values in forum.get_all_classes().items():
         if not any(class_id in selected for class_id, _ in values):
             flash("VIRHE: valitse vähintään yksi vaihtoehto: " + title)
-            abort(403)
+            return False
+    return True
 
 def check_place_and_grade(place, grade):
     if not place or len(place) > 50:
@@ -81,7 +82,7 @@ def new_thread():
     require_login()
     if request.method == "GET":
         return render_template("new_thread.html", all_classes=forum.get_all_classes())
-    
+
     check_csrf()
     title = request.form["title"].strip()
     content = request.form["content"].strip()
@@ -89,17 +90,35 @@ def new_thread():
     grade = request.form["grade"].strip()
     class_ids = get_class_ids()
 
+    if not check_classes(class_ids):
+        return render_template(
+            "new_thread.html",
+            title=title,
+            content=content,
+            place=place,
+            grade=grade,
+            all_classes=forum.get_all_classes(),
+            selected_classes=set(class_ids)
+        )
+
     if not title or len(title) > 20:
-        flash("VIRHE: otsikko on tyhjä tai liian pitkä")
-        return render_template("new_thread.html", title=title, content=content, place=place, grade=grade, all_classes=forum.get_all_classes())
-    check_classes(class_ids)
+        abort(403)
+
     check_place_and_grade(place, grade)
+
     if not content or len(content) > 5000:
         flash("VIRHE: sisältö on tyhjä tai liian pitkä")
-        return render_template("new_thread.html", title=title, content=content, place=place, grade=grade, all_classes=forum.get_all_classes())
-    
-    thread_id = forum.add_thread(title, content, session["user_id"],
-                                 place, grade, class_ids)
+        return render_template(
+            "new_thread.html",
+            title=title,
+            content=content,
+            place=place,
+            grade=grade,
+            all_classes=forum.get_all_classes(),
+            selected_classes=set(class_ids)
+        )
+
+    thread_id = forum.add_thread(title, content, session["user_id"], place, grade, class_ids)
     return redirect("/thread/" + str(thread_id))
 
 
@@ -122,11 +141,15 @@ def edit_thread(thread_id):
         place = request.form["place"].strip()
         grade = request.form["grade"].strip()
         class_ids = get_class_ids()
-        check_classes(class_ids)
-
+        if not check_classes(class_ids):
+            return render_template("edit.html",
+                                   thread=thread, 
+                                   selected=set(class_ids),
+                                   all_classes=forum.get_all_classes())
+        
         if not content or len(content) > 5000:
             flash("VIRHE: sisältö on tyhjä tai liian pitkä")
-            return render_template("edit_thread/" + str(thread_id) + ".html", thread=thread, selected=class_ids,
+            return render_template("edit.html", thread=thread, selected=set(class_ids),
                                    all_classes=forum.get_all_classes())
         check_place_and_grade(place, grade)
 
