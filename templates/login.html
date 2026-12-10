@@ -3,46 +3,43 @@
 
 <head>
   <title>Kirjaudu sisään</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
 </head>
 
 <body>
-  <h1>Kirjaudu sisään</h1>
-
-  <form action="/login" method="post">
-    <p>
-      Tunnus: <br />
-      <input type="text" name="username" />
-    </p>
-    <p>
-      Salasana: <br />
-      <input type="password" name="password" />
-    </p>
-    <input type="submit" value="Kirjaudu" />
-    {% if next_page %}
-    <input type="hidden" name="next_page" value="{{ next_page }}" />
-    {% else %}
-    <input type="hidden" name="next_page" value="/" />
-    {% endif %}
-  </form>
-  
-  {% with messages = get_flashed_messages() %}
-  {% if messages %}
-    <div class="flash">
-      {% for message in messages %}
+  <h1 class="auth-title"><a href="/">Kiipeilyseura</a></h1>
+  <div class="user-container">
+    <div class="user-card">
+      <h3>Kirjaudu sisään</h3>
+      
+      <form action="/login" method="post" class="user-form">
+        <input type="text" name="username" placeholder="Käyttäjätunnus" />
+        <input type="password" name="password" placeholder="Salasana" />
+        <button type="submit" value="Kirjaudu" >Kirjaudu</button>
+        {% if next_page %}
+        <input type="hidden" name="next_page" value="{{ next_page }}" />
+        {% else %}
+        <input type="hidden" name="next_page" value="/" />
+        {% endif %}
+      </form>
+      
+      <div class="register-link"> 
+        <a href="/register">Rekisteröidy</a> 
+      </div>
+      
+      {% with messages = get_flashed_messages() %}
+      {% if messages %}
+      <div class="flash">
+        {% for message in messages %}
         <p>{{ message }}</p>
-      {% endfor %}
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% endwith %}
     </div>
-  {% endif %}
-  {% endwith %}
-  <hr />
-  
-  <p> 
-    <a href="/register">Rekisteröidy</a> 
-  </p>
+  </div>
 
-  <p>
-    <a href="/">Etusivulle</a>
-  </p>
 </body>
 
 </html>

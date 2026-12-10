@@ -1,52 +1,93 @@
 <!DOCTYPE html>
-<head>
-    <title>Käyttäjän sivu</title>
-</head>
-<body> 
-        <h1>Käyttäjä <b>{{ user.username }}</b></h1>
-
-        <p>Käyttäjä on lähettänyt {{ threads | count }} reittejä, {{ messages | count }} kommentia</p>
-
-        {% if threads %}
-        <p>
-            Ensimmäinen reitti lähetetty {{ threads[-1].sent_at }}
-        </p>
-        <p>
-            Viimeisin reitti lähetetty {{ threads[0].sent_at }}
-        </p>
-        {% endif %}
+<html>
+    <head>
+        <title>Käyttäjän sivu</title>
+        <link rel="stylesheet" href="/static/style.css" />
+        <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
+    </head>
+    
+    <body>
+        <!-- Universal top-right user links -->
+        <div class="top-user-bar">
+            {% if session.user_id %}
+            <a href="/user/{{ session.user_id }}">{{ session.username }}</a>
+            <span>|</span>
+            <a href="/logout">Kirjaudu ulos</a>
+            {% else %}
+            <a href="/login">Kirjaudu</a>
+            <span>|</span>
+            <a href="/register">Luo tunnus</a>
+            {% endif %}
+        </div>
         
-        <ul>
-        {% for thread in threads %}
-            <li>
-                <a href="/thread/{{thread.id}}">
-                    {{ thread.thread_title }}
-                </a>
-            <br />
-            ({{ thread.sent_at }})
-            </li>
-        {% endfor %}
-        </ul>
+        <h1 class="title"><a href="/">Kiipeilyseura</a></h1>
+        
+        <main class="thread-container">
 
-        {% if messages %}
-        <p>
-            Ensimmäinen kommenti lähetetty {{ messages[-1].sent_at }}
-        </p>
-        <p>
-            Viimeisin kommenti lähetetty {{ messages[0].sent_at }}
-        </p>
-        {% endif %}
-
-        <ul>
-        {% for message in messages %}
-            <li>
-            <a href="/thread/{{ message.thread_id }}#{{ message.id }}">
-                {{ message.thread_title }}
-            </a>
-            <br />
-            ({{ message.sent_at }})
-            </li>  
-        {% endfor %}
-        </ul>
-
-</body>
+            <!-- User profile summary -->
+            <section class="thread-post">
+                <p class="profile-label">Käyttäjä</p>
+                <h1 class="title profile-username">{{ user.username }}</h1>
+                
+                <p class="profile-stats">
+                    Lähettänyt <strong>{{ threads | count }}</strong> reittiä ja <strong>{{ messages | count }}</strong> kommenttia
+                </p>
+                
+                <div class="thread-tags profile-meta">
+                    {% if threads %}
+                    <span>Ensimmäinen reitti:</span>
+                    <span>{{ threads[-1].sent_at }}</span>
+                    <span>Viimeisin reitti:</span>
+                    <span>{{ threads[0].sent_at }}</span>
+                    {% endif %}
+                    
+                    {% if messages %}
+                    <span>Ensimmäinen kommentti:</span>
+                    <span>{{ messages[-1].sent_at }}</span>
+                    <span>Viimeisin kommentti:</span>
+                    <span>{{ messages[0].sent_at }}</span>
+                    {% endif %}
+                </div>
+            </section>
+            
+            <!-- User threads and comments -->
+            <section class="messages-section">
+                <h2 class="profile-section-title">Reitit ({{ threads | count }})</h2>
+                {% if threads %}
+                <div class="profile-list">
+                    {% for thread in threads %}
+                    <div class="message">
+                        <div class="thread-user">
+                            <a href="/thread/{{ thread.id }}">{{ thread.thread_title }}</a>
+                        </div>
+                        <div class="message-footer">
+                            <span>{{ thread.sent_at }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="empty-messages">Ei vielä lähetettyjä reittejä.</p>
+                {% endif %}
+                
+                <h2 class="profile-section-title profile-section-title--spaced">Kommentit ({{ messages | count }})</h2>
+                {% if messages %}
+                <div class="profile-list">
+                    {% for message in messages %}
+                    <div class="message">
+                        <div class="thread-user">
+                            <a href="/thread/{{ message.thread_id }}#{{ message.id }}">{{ message.thread_title }}</a>
+                        </div>
+                        <div class="message-footer">
+                            <span>{{ message.sent_at }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="empty-messages">Ei vielä kommentteja.</p>
+                {% endif %}
+            </section>
+        </main>
+    </body>
+</html>

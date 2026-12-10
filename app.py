@@ -317,7 +317,7 @@ def search():
     count = forum.search_count(query)
     page_count = max(math.ceil(count / page_size), 1)
     page = max(1, min(page, page_count))
-    results = forum.search(query, page, page_size)
+    results = forum.search(query, page, page_size, count)
     return render_template("search.html", query=query, results=results,
                            page=page, page_count=page_count, count=count)
 

@@ -3,23 +3,29 @@
 
 <head>
   <title>Viestin poisto</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
 </head>
 
 <body>
   {% if thread %}
   <form action="/remove_thread/{{ thread.id }}" method="post">
-    <p>Haluatko varmasti poistaa ketjun?</p>
+    <p>Haluatko varmasti poistaa <b>{{ thread.title }}</b> ketjun?</p>
     <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
-    <input type="submit" name="continue" value="Jatka" />
-    <input type="submit" name="cancel" value="Peruuta" />
+    <div class="editor-actions">
+      <button type="submit" name="continue" class="btn btn--primary">Jatka</button>
+      <button type="submit" name="cancel" class="btn btn--primary">Peruuta</button>
+    </div>
   </form>
 
   {% elif message %}
   <form action="/remove_message/{{ message.id }}" method="post">
     <p>Haluatko varmasti poistaa viestin?</p>
     <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
-    <input type="submit" name="continue" value="Jatka" />
-    <input type="submit" name="cancel" value="Peruuta" />
+    <div class="editor-actions">
+      <button type="submit" name="continue" class="btn btn--primary">Jatka</button>
+      <button type="submit" name="cancel" class="btn btn--primary">Peruuta</button>
+    </div>
   </form>
   {% endif %}
 </body>

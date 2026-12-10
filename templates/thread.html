@@ -3,85 +3,120 @@
 
 <head>
   <title>{{ thread.title }}</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
 </head>
 
 <body>
-  
-  <h1>Kiipeilyseura</h1>
-  
-  <!--Thread post-->
-  <div class="thread-post">
-    <h2>{{ thread.title }}</h2>
-    <p>
-      <a href="/user/{{ thread.user_id }}">{{ thread.username }}</a>
-      ({{ thread.sent_at }})
-    </p>
-    {% for title, items in classes | groupby("title") %}
-    <p>{{ title }}: {% for c in items %}{{ c.value }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
-    {% endfor %}
-    <p>Paikka: {{ thread.place }} </p>
-    <p>Vaikeusaste: {{ thread.grade }} </p>
-    <p>{{ thread.content | show_lines }}</p>
-    
-    {% if thread.user_id == session.user_id %}
-    <p>
-      <a href="/edit_thread/{{ thread.id }}">Muokkaa</a> |
-      <a href="/remove_thread/{{ thread.id }}">Poista</a>
-    </p>
-    {% endif %}
-  </div>
-  <hr />
 
-<!--Comments-->
-
+  <!--User authentication links-->
+    <div class="top-user-bar">
+      {% if session.user_id %}
+        <a href="/user/{{ session.user_id }}">{{ session.username }}</a> 
+        <span>|</span>
+        <a href="/logout">Kirjaudu ulos</a>
+      {% endif %}
+    </div>
+  
+  <h1 class="title"><a href="/">Kiipeilyseura</a></h1>
+  
+  {% with messages = get_flashed_messages() %}
+  {% if messages %}
   {% for message in messages %}
-  <div class="message {% if message.user_id == thread.user_id %}by-owner{% endif %}">
-  <p id="{{ message.id }}">
-    <a href="/user/{{ message.user_id }}">{{ message.username }}</a>
-    {% if message.user_id == thread.user_id %}(kirjoittaja){% endif %}
-    ({{ message.sent_at }}):
-  </p>
-  <p>{{ message.content | show_lines }}</p>
-  {% if message.user_id == session.user_id %}
-  <p>
-    <a href="/edit_message/{{ message.id }}">Muokkaa</a> |
-    <a href="/remove_message/{{ message.id }}">Poista</a>
-  </p>
+  <div class="flash">{{ message }}</div>
+  {% endfor %}
   {% endif %}
-</div>
-<hr />
-{% endfor %}
+  {% endwith %}
 
-  {% if session.user_id %}
-  <h4>Uusi viesti</h4>
+  <!--Thread post-->
+  <div class="thread-container">
+    <article class="thread-post">
+      <h2>{{ thread.title }}</h2>
+      <div class="thread-meta">
+        <div class="thread-user">
+          <a href="/user/{{ thread.user_id }}">{{ thread.username }}</a>
+          <span>({{ thread.sent_at }})</span>
+        </div>
+        
+        {% if thread.user_id == session.user_id %}
+        <div class="thread-actions">
+          <a href="/edit_thread/{{ thread.id }}">Muokkaa</a> |
+          <a href="/remove_thread/{{ thread.id }}">Poista</a>
+        </div>
+        {% endif %}
+      </div>
+        
+      
+      <dl class="thread-tags">
+        {% for title, items in classes | groupby("title") %}
+        <dt>{{ title }}: </dt>
+        <dd>{% for c in items %}{{ c.value }}{% if not loop.last %}, {% endif %}{% endfor %}</dd>
+        {% endfor %}
 
-   {% with messages = get_flashed_messages() %}
-    {% if messages %}
-      {% for message in messages %}
-          <div class="flash">{{ message }}</div>
-      {% endfor %}
-    {% endif %}
-    {% endwith %}
+        <dt>Paikka: </dt>
+        <dd>{{ thread.place }}</dd>
+
+        <dt>Vaikeusaste: </dt>
+        <dd>{{ thread.grade }}</dd>
+      </dl>
+
+      <div class="thread-content">
+        <h4>Kuvaus</h4>
+        <p>{{ thread.content | show_lines }}</p>
+      </div>
+    </article>
     
-  <form action="/new_message" method="post">
-    <p>
-      <label for="content">Viesti</label>:<br />
-      <textarea id="content" name="content" rows="5" cols="40" maxlength="5000"></textarea>
-    </p>
-    <input type="hidden" name="thread_id" value="{{ thread.id }}" />
-    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
-    <input type="submit" value="Lähetä" />
-  </form>
-  <hr />
-  {% endif %}
+    <!--Comments-->
+    <section class="messages-section">
+      {% if messages %}
+      <div class="messages">
+        {% for message in messages %}
+        <div class="message {% if message.user_id == thread.user_id %}by-owner{% endif %}" id="{{ message.id }}">
 
-  {% if not session.user_id %}
-  <p> Jos halut lähetä viestiä, <a href="/login">kirjaudu sisään</a>.</p>
-  {% endif %}
+          <div class="message-user">
+            <a href="/user/{{ message.user_id }}">{{ message.username }}</a>
+            {% if message.user_id == thread.user_id %}<span class="owner-tag">(kirjoittaja)</span>{% endif %}
+          </div>          
 
-  <p>
-    <a href="/">Etusivulle</a>
-  </p>
+          <div class="message-content">{{ message.content | show_lines }}</div>
+          
+          <div class="message-footer">
+            <span>{{ message.sent_at }}</span>
+            {% if message.user_id == session.user_id %}
+            <span class="message-actions">
+              <a href="/edit_message/{{ message.id }}">Muokkaa</a> |
+              <a href="/remove_message/{{ message.id }}">Poista</a>
+            </span>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="empty-messages">Ei vielä viestejä. Kirjoita ensimmäinen!</p>
+      {% endif %}
+
+      
+      <div class="thread-new-message">
+        {% if session.user_id %}
+        <h4>Uusi viesti</h4>
+        <form action="/new_message" method="post" class="new-message">
+          <textarea id="content" name="content" rows="3" maxlength="5000" placeholder="Kirjoita viesti..."></textarea>
+          <input type="hidden" name="thread_id" value="{{ thread.id }}" />
+          <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
+          <button type="submit">Lähetä</button>
+        </form>
+        {% else %}
+        <p class="message-login">Jos haluat lähettää viestiä, <a href="/login">kirjaudu sisään</a>.</p>
+        {% endif %}
+      </div>
+
+    </section>
+    
+  </div>
+
+  </div>
+   
   
 </body>
 </html>

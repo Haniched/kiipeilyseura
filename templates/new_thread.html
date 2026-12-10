@@ -3,69 +3,73 @@
   
   <head>
     <title>Kiipeilyseura</title>
+      <link rel="stylesheet" href="/static/style.css" />
+      <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
   </head>
   
   <body>
-    <h1>Kiipeilyseura</h1>
+    <!--User authentication links-->
+    <div class="top-user-bar">
+      {% if session.user_id %}
+        <a href="/user/{{ session.user_id }}">{{ session.username }}</a> 
+        <span>|</span>
+        <a href="/logout">Kirjaudu ulos</a>
+      {% endif %}
+    </div>
     
-    {% with messages = get_flashed_messages() %}
-    {% if messages %}
+    <h1 class="title"><a href="/">Kiipeilyseura</a></h1>
+    
+    <article class="thread-container">  
+      {% with messages = get_flashed_messages() %}
+      {% if messages %}
       {% for message in messages %}
-          <div class="flash">{{ message }}</div>
+      <div class="flash">{{ message }}</div>
       {% endfor %}
-    {% endif %}
-    {% endwith %}
+      {% endif %}
+      {% endwith %}
+      <!--New thread form -->
+      {% if session.user_id %}
+      <form action="/new_thread" method="post">
+        <div class="thread-post editor-title-box">
+          <input type="text" id="title" name="title" class="editor-title" value="{{ title or '' }}" placeholder="Kirjoita otsikko..." maxlength="20" required/>
+        </div>
+        
+        <div class="editor-body-box">
+          <div class="editor-meta-fields">
+            {% for title, values in all_classes.items() %}
+            <fieldset class="editor-fieldset">
+              <legend>{{ title }}</legend>
+              {% for id, value in values %}
+              <label class="editor-check">
+                <input type="checkbox" name="classes" value="{{ id }}" {% if id in (selected_classes or []) %}checked{% endif %} />
+                {{ value }}
+              </label>
+              {% endfor %}
+            </fieldset>
+            {% endfor %}
+            
+            <div class="editor-row">
+              <label for="place">Paikka</label>
+              <input type="text" id="place" name="place" value="{{ place or '' }}" maxlength="50" placeholder="Esim. El capitan, California 95389, United States" required />
+            </div>
+            
+            <div class="editor-row">
+              <label for="grade">Vaikeusaste</label>
+              <input type="text" id="grade" name="grade" value="{{ grade or '' }}" maxlength="5" placeholder="(Font 4-9C / V-asteikko V0-V17 / YTS 5.9-5.15+)" required/>
+            </div>
+            
+            <textarea id="content" name="content" class="thread-content editor-textarea" rows="10" maxlength="5000" placeholder="Kirjoita sisältö... (max. 5000)" required>{{ content }}</textarea>
+            
+            <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
+            <div class="editor-actions">  
+              <button type="submit" class="btn btn--primary">Lähetä</button>
+            </div>
+          </div>
+        </div>
+      </form>
+      {% endif %}
+    </article>
     
-  <!--User authentication links-->
-
-  <p>
-    {% if session.user_id %}
-    Hei, <a href="/user/{{ session.user_id }}">{{ session.username }}</a>! 
-    <a href="/logout">Kirjaudu ulos</a>
-    {% endif %}
-  </p>
-
- <!--New thread form -->
-  
-  {% if session.user_id %}
-  <h2>Lisää uusi reitti</h2>
-  
-  <form action="/new_thread" method="post">
-    <p>
-      <label for="title">Otsikko</label>:<br />
-      <input type="text" id="title" name="title" value="{{ title or '' }}" maxlength="20" required/>
-    </p>
-    <p>
-      {% for title, values in all_classes.items() %}
-        <fieldset>
-        <legend>{{ title }}</legend>
-        {% for id, value in values %}
-          <label>
-          <input type="checkbox" name="classes" value="{{ id }}" 
-          {% if id in (selected_classes or []) %}checked{% endif %}/>
-          {{ value }}
-          </label>
-        {% endfor %}
-        </fieldset>
-      {% endfor %}
-    </p>
-    <p>
-      <label for="place">Paikka</label>:<br />
-      <input type="text" id="place" name="place" value="{{ place }}" maxlength="50" required />
-    </p>
-    <p>
-      <label for="grade">Vaikeusaste (Font 4-9C / V-asteikko V0-V17 / YTS 5.9-5.15+) </label>:<br />
-      <input type="text" id="grade" name="grade" value="{{ grade }}" maxlength="5" required></input>
-    </p>
-    <p>
-      Tiedot:<br />
-      <textarea id="content" name="content" rows="5" cols="40" maxlength="5000" required>{{ content }}</textarea>
-    </p>
-    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
-    <input type="submit" value="Lähetä" />
-  </form>
-  {% endif %}
-  
-</body>
+  </body>
 
 </html>

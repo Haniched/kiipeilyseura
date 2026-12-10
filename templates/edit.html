@@ -3,66 +3,86 @@
   
   <head>
     <title>Muokkaus</title>
+    <link rel="stylesheet" href="/static/style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
   </head>
   
   <body>
-    <!--edit thread-->
-    {% if thread %}
-    <form action="/edit_thread/{{ thread.id }}" method="post">
-    <h2>Muokkaa reittisi {{ thread.title }}</h2>
-
-    <!-- Error Messages -->
-    {% with messages = get_flashed_messages() %}
-      {% if messages %}
-        <div class="flash">
-          {% for message in messages %}
-            <p>{{ message }}</p>
-          {% endfor %}
-        </div>
+    <!--User authentication links-->
+    <div class="top-user-bar">
+      {% if session.user_id %}
+        <a href="/user/{{ session.user_id }}">{{ session.username }}</a> 
+        <span>|</span>
+        <a href="/logout">Kirjaudu ulos</a>
       {% endif %}
-    {% endwith %}
+    </div>
     
-    
-   {% for title, values in all_classes.items() %}
-      <fieldset>
-      <legend>{{ title }}</legend>
-      {% for id, value in values %}
-        <label>
-          <input type="checkbox" name="classes" value="{{ id }}"
-          {% if id in selected %}checked{% endif %} />
-            {{ value }}
-        </label>
-      {% endfor %}
-      </fieldset>
-  {% endfor %}
+    <!--edit thread-->
+    <article class="thread-container">
+      <!-- Error Messages -->
+      {% with messages = get_flashed_messages() %}
+      {% if messages %}
+      <div class="flash">
+        {% for message in messages %}
+        <p>{{ message }}</p>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% endwith %}
+      
+      {% if thread %}
+      <form action="/edit_thread/{{ thread.id }}" method="post">
+        <div class="thread-post">
+          <h2 class="thread-title">Muokkaa reittisi <a href="/thread/{{ thread.id }}">{{ thread.title }}</a></h2>
+          
+          <div class="editor-body-box">
+            <div class="editor-meta-fields">
+              {% for title, values in all_classes.items() %}
+              <fieldset class="editor-fieldset">
+                <legend>{{ title }}</legend>
+                {% for id, value in values %}
+                <label class="editor-check">
+                  <input type="checkbox" name="classes" value="{{ id }}"
+                  {% if id in selected %}checked{% endif %} />
+                  {{ value }}
+                </label>
+                {% endfor %}
+              </fieldset>
+              {% endfor %}
+              
+              <div class="editor-row">
+                <label for="place">Paikka</label>
+                <input type="text" name="place" value="{{ thread.place }}" required />
+              </div>
+              
+              <div class="editor-row">
+                <label for="grade">Vaikeusaste</label>
+                <input type="text" id="grade" name="grade" maxlength="10" value="{{ thread.grade }}" required> </input>
+              </div>
+            </div>
+            
+            <textarea name="content" class="thread-content editor-textarea" rows="5" cols="40">{{ thread.content }}</textarea>
+            
+            <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
+            <div class="editor-actions">
+              <button type="submit" class="btn btn--primary">Lähetä</button>
+            </div>
+          </div>
+        </div>
+      </form>
+      {% endif %}
+    </article>
+      
 
-    <p>
-      Paikka:<br />
-      <input type="text" name="place" value="{{ thread.place }}" required />
-    </p>
-    <p>
-      Vaikeusaste:<br />
-      <input type="text" id="grade" name="grade" maxlength="10" value="{{ thread.grade }}" required> </input>
-    </p>
-    <p>
-      Tiedot:<br />
-      <textarea name="content" rows="5" cols="40">{{ thread.content }}</textarea>
-    </p>
-    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
-    <input type="submit" value="Lähetä" />
-  </form>
-  {% endif %}
-
-  <!--edit message-->
-  {% if message %}
-  <h2>Muokkaa viestiäsi</h2>
-  <form action="/edit_message/{{ message.id }}" method="post">
-    <p>
-      Viesti:<br />
-      <textarea name="content" rows="5" cols="40">{{ message.content }}</textarea>
-    </p>
-    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
-    <input type="submit" value="Lähetä" />
+      <!--edit message-->
+      {% if message %}
+      <h2>Muokkaa viestiäsi</h2>
+      <form action="/edit_message/{{ message.id }}" method="post">
+      <textarea name="content" class="messsage-content editor-textarea" rows="5" cols="40">{{ message.content }}</textarea>
+      <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
+      <div class="editor-actions">
+        <button type="submit" class="btn btn--primary">Lähetä</button>
+      </div>
   </form>
   {% endif %}
 

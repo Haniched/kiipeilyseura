@@ -106,12 +106,13 @@ SEARCH_WHERE = """t.user_id = u.id
                                    FROM thread_classes tc, classes c
                                    WHERE tc.class_id = c.id AND c.value LIKE :q))"""
 
-def search(query,page,page_size):
+def search(query,page,page_size,count):
     sql = f"""SELECT t.id AS thread_id,
                     t.title AS thread_title,
                     t.place,
                     t.grade,
                     t.sent_at,
+                    u.id AS user_id,
                     u.username
              FROM threads t, users u
              WHERE {SEARCH_WHERE}
