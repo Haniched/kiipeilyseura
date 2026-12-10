@@ -7,7 +7,7 @@ db.execute("PRAGMA synchronous = OFF")
 USER_COUNT = 1000
 THREAD_COUNT = 10**2
 MESSAGE_COUNT = 10**3
-batch_size = 1000
+BATCH_SIZE = 1000
 
 GRADES = ["4", "5", "6A", "6B", "6C", "6C+", "7A", "7A+", "7B", "7B+", "7C",
           "8A", "8B", "8C", "9A", "9B", "9C", "V3", "V5", "5.10b+"]
@@ -16,7 +16,7 @@ class_ids = {}
 for class_id, title in db.execute("SELECT id, title FROM classes"):
     class_ids.setdefault(title, []).append(class_id)
 if not class_ids:
-    raise SystemExit("Tauluun classes ei ole luokkia. Luo tietokanta schema.sql:llä.")
+    raise SystemExit("There are no classes in the 'classes' table. Create the database using 'schema.sql'.")
 
 db.execute("DELETE FROM thread_classes")
 db.execute("DELETE FROM messages")
@@ -28,7 +28,7 @@ def insert_many(sql, rows):
     batch = []
     for row in rows:
         batch.append(row)
-        if len(batch) >= batch_size:
+        if len(batch) >= BATCH_SIZE:
             db.executemany(sql, batch)
             batch = []
     if batch:

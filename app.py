@@ -206,7 +206,7 @@ def edit_message(message_id):
     check_csrf()
     content = request.form["content"].strip()
     if not content or len(content) > 5000:
-        flash("Viesti on tyhjä tai liian pitkä")
+        flash("VIRHE: Viesti on tyhjä tai liian pitkä")
         edited_message = dict(message, content=content)
         return render_template("edit.html", message=edited_message)
     forum.update_message(message["id"], content)
