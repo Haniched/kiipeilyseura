@@ -13,9 +13,9 @@
       <h3>Kirjaudu sisään</h3>
 
       <form action="/login" method="post" class="user-form">
-        <input type="text" name="username" placeholder="Käyttäjätunnus" />
-        <input type="password" name="password" placeholder="Salasana" />
-        <button type="submit" value="Kirjaudu" >Kirjaudu</button>
+        <input type="text" name="username" label="username" placeholder="Käyttäjätunnus" />
+        <input type="password" name="password" label="password" placeholder="Salasana" />
+        <button type="submit" label="login" >Kirjaudu</button>
         {% if next_page %}
         <input type="hidden" name="next_page" value="{{ next_page }}" />
         {% else %}
@@ -23,7 +23,7 @@
         {% endif %}
       </form>
 
-      <div class="register-link">
+      <div label="register" class="register-link">
         <a href="/register">Rekisteröidy</a>
       </div>
 

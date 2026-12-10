@@ -1,3 +1,4 @@
+"""Flask routes and form validation for forum"""
 import math
 import secrets
 import sqlite3

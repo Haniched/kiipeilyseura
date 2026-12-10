@@ -61,3 +61,13 @@ Sovellus vaatii Pythonin (3.10 tai uudempi) ja Flaskin.
 4. Kirjaudu toisella tunnuksella ja lisää reittiin lisätietoja.
 5. Kokeile hakua hakusanalla ja kiipeilytyypin mukaan.
 6. Avaa käyttäjäsivu ja tarkista tilastot sekä käyttäjän lisäämät reitit.
+
+### Suorituskyvyn mittaaminen
+Sovelluksen suorituskyvyn mittaamisen varten generoidaan suuri tietomäärää.
+`seed.py` poista kaikki olemassa `database.db` tietokannan käyttäjät, ketjut ja viestit ja lisää sitten suurella tietomäärällä uudelleen.
+
+   ```
+   python3 seed.py
+   ```
+
+

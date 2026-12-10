@@ -1,3 +1,4 @@
+"""Script for test data generation"""
 import random
 import sqlite3
 
@@ -5,9 +6,9 @@ db = sqlite3.connect("database.db")
 db.execute("PRAGMA synchronous = OFF")
 
 USER_COUNT = 1000
-THREAD_COUNT = 10**2
-MESSAGE_COUNT = 10**3
-BATCH_SIZE = 1000
+THREAD_COUNT = 10**5
+MESSAGE_COUNT = 10**6
+BATCH_SIZE = 10000
 
 GRADES = ["4", "5", "6A", "6B", "6C", "6C+", "7A", "7A+", "7B", "7B+", "7C",
           "8A", "8B", "8C", "9A", "9B", "9C", "V3", "V5", "5.10b+"]

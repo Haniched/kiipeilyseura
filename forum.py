@@ -1,3 +1,4 @@
+"""Forum database queries"""
 import db
 
 # Class functions

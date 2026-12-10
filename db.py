@@ -1,3 +1,4 @@
+"""Activate SQL Database connection"""
 import sqlite3
 from flask import g
 
