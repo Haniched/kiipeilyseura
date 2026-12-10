@@ -1,49 +1,80 @@
 <!DOCTYPE html>
-<html> 
+<html>
     <head>
         <title>Haku</title>
+        <link rel="stylesheet" href="/static/style.css" />
     </head>
 
     <body>
-        <!--Search form -->
-
-        <form action="/search" method="get">
-            <p>
-            Hakusana:
-            {% if query %}
-            <input type="text" name="query" value="{{ query }}" />
+        <!-- User authentication links -->
+        <div class="top-user-bar">
+            {% if session.user_id %}
+            <a href="/user/{{ session.user_id }}">{{ session.username }}</a>
+            <span>|</span>
+            <a href="/logout">Kirjaudu ulos</a>
             {% else %}
-            <input type="text" name="query" />
+            <a href="/login">Kirjaudu</a>
+            <span>|</span>
+            <a href="/register">Luo tunnus</a>
             {% endif %}
-            </p>
-            <input type="submit" value="Hae" />
-        </form>
+        </div>
 
-        <!--Search results-->
-        {% if query %}
-        <hr />
-        <h2>Tulokset</h2>
-  
-        <ul>
-        {% for result in results %}
-            <li>
-            <a href="/thread/{{ result.thread_id }}">
-                {{ result.thread_title }}
-            </a>
-            <span>[{{ result.grade }}]</span>
-            <span>[{{ result.place }}]</span>
-            <br />
-            {{ result.username }} ({{ result.sent_at }})
-            </li>  
-        {% endfor %}
-        </ul>
-        {% endif %}
+        <main class="search-container">
+            <h1 class="title"><a href="/">Kiipeilyseura</a></h1>
 
-  <p>
-    <a href="/{{ page - 1 }}">&lt;&lt;</a>
-    Sivu {{ page }}/{{ page_count }}
-    <a href="/{{ page + 1 }}">&gt;&gt;</a>
-  </p>
-  <hr />
+            <div class="feed-column">
+                <!-- Search form -->
+                <form action="/search" method="get" class="search-form">
+                    <input type="text" name="query" value="{{ query or '' }}" placeholder="Kirjoita hakusana..." />
+                    <button type="submit">Hae</button>
+                </form>
+
+                <!-- Search results -->
+                {% if query %}
+                <h3>Tulokset hakusanalla "{{ query }}"</h3>
+                <p>Löytyi <b>{{ count }}</b> reittiä</p>
+                {% if results %}
+                {% for result in results %}
+                <section class="thread">
+                    <h4 class="thread-title">
+                        <a href="/thread/{{ result.thread_id }}">{{ result.thread_title }}</a>
+                    </h4>
+
+                    <div class="thread-badges">
+                        <span class="badge badge--accent">{{ result.grade }}</span>
+                        <span class="badge">{{ result.place }}</span>
+                    </div>
+
+                    <div class="thread-user">
+                        <a href="/user/{{ result.user_id }}">{{ result.username }}</a>
+                        <span>· Viimeinen viesti: {{ result.sent_at }}</span>
+                    </div>
+                </section>
+                {% endfor %}
+                {% else %}
+                <p class="empty-state">Ei hakutuloksia.</p>
+                {% endif %}
+                {% endif %}
+
+                <!-- Pagination -->
+                {% if page_count and page_count > 1 %}
+                <nav class="pagination" aria-label="Pagination">
+                    {% if page > 1 %}
+                    <a href="search?query={{ query }}&page={{ page - 1 }}" class="page-btn"><</a>
+                    {% else %}
+                    <span class="page-btn is-disabled"><</span>
+                    {% endif %}
+
+                    <span class="page-info">Sivu <strong>{{ page }}</strong> / {{ page_count }}</span>
+
+                    {% if page < page_count %}
+                    <a href="search?query={{ query }}&page={{ page + 1 }}" class="page-btn">></a>
+                    {% else %}
+                    <span class="page-btn is-disabled">></span>
+                    {% endif %}
+                </nav>
+                {% endif %}
+            </div>
+        </main>
     </body>
 </html>

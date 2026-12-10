@@ -4,5 +4,3 @@ __pycache__/
 .DS_Store/
 config.py
 database.db
-seed.py
-attack/

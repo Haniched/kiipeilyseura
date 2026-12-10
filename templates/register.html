@@ -3,35 +3,34 @@
 
 <head>
   <title>Rekisteröinti</title>
+    <link rel="stylesheet" href="/static/style.css" />
 </head>
 
 <body>
-  <h1>Rekisteröinti</h1>
-  <form action="/register" method="post">
-    <p>
-      Tunnus: <br />
-      <input type="text" name="username" value="{{ filled.username }}" maxlength="16" />
-    </p>
-    <p>
-      Salasana: <br />
-      <input type="password" name="password1" />
-    </p>
-    <p>
-      Salasana uudestaan: <br />
-      <input type="password" name="password2" />
-    </p>
-    <input type="submit" value="Luo tunnus" />
-  </form>
+  <h1 class="auth-title"><a href="/">Kiipeilyseura</a></h1>
+  <div class="user-container">
+    <div class="user-card">
+      <h3>Rekisteröinti</h3>
 
-  {% with messages = get_flashed_messages() %}
-  {% if messages %}
-    <div class="flash">
-      {% for message in messages %}
+      <form action="/register" method="post" class="user-form">
+          <input type="text" name="username" value="{{ filled.username }}" maxlength="16" placeholder="Käyttäjätunnus" />
+          <input type="password" name="password1" placeholder="Salasana" />
+          <input type="password" name="password2" placeholder="Salasana uudestaan" />
+          <button type="submit" value="Luo tunnus">Luo tunnus</button>
+      </form>
+
+      {% with messages = get_flashed_messages() %}
+      {% if messages %}
+      <div class="flash">
+        {% for message in messages %}
         <p>{{ message }}</p>
-      {% endfor %}
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% endwith %}
     </div>
-  {% endif %}
-  {% endwith %}
+  </div>
+
 
 </body>
 
